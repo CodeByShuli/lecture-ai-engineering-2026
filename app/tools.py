@@ -125,3 +125,42 @@ def search_graph(query: str) -> str:
         return json.dumps({"error": str(e)}, ensure_ascii=False)
     except APIError as e:
         return json.dumps({"error": api_error_message(e.code)}, ensure_ascii=False)
+
+def make_quiz(lecture: int) -> str:
+    """Create a short quiz about a specific AIE2026 lecture.
+
+    Use this tool when the user requests quiz questions
+    about a lecture. The lecture argument must correspond
+    to a lecture available in the course glossary.
+    """
+    entries = load_glossary()
+
+    available_lectures = sorted({
+        entry["lecture"]
+        for entry in entries
+        if isinstance(entry.get("lecture"), int)
+    })
+
+    if lecture not in available_lectures:
+        return (
+            f"Error: Lecture {lecture} is not available "
+            f"in the glossary. "
+            f"Available lectures: {available_lectures}. "
+            "Please choose a valid lecture number."
+        )
+
+    terms = list(dict.fromkeys(
+        entry["term"]
+        for entry in entries
+        if entry.get("lecture") == lecture
+    ))[:5]
+
+    questions = [
+        f"{i}. What is {term}?"
+        for i, term in enumerate(terms, start=1)
+    ]
+
+    return (
+        f"Quiz for Lecture {lecture}:\n\n"
+        + "\n".join(questions)
+    )
