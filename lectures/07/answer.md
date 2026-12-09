@@ -116,6 +116,7 @@ Paste the filtered plan from STEP 3 item 5.
 
 <!-- Complete and push when done with AWS. If continuing beyond the deadline, record the planned cleanup date and update this section afterward. -->
 
-- Cleanup status (done / scheduled, with date)
-- Final `terraform destroy` line
-- Final state bucket deletion line (redact the account ID)
+- Cleanup status: Done on December 9, 2026 (UTC).
+- Final `terraform destroy` line: Destroy complete! Resources: 37 destroyed.
+- Final state bucket deletion line: Deleted bucket simplechat-tfstate-<ACCOUNT_ID>-us-east-1.
+- Additional cleanup: Requested permanent deletion of the Gemini API key secret from AWS Secrets Manager.
