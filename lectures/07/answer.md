@@ -4,36 +4,84 @@
 
 <!-- Leave unfinished steps blank. Omit account IDs, emails, tokens, passwords and public app URLs. The STS ARN includes your email. Copy plan excerpts using the redacted command from STEP 3 item 5. -->
 
-Paste the filtered plan from STEP 3 item 5.
+- STEP 3 final plan line: `Plan: 36 to add, 0 to change, 0 to destroy.`
 
-- STEP 3 final plan line
-- STEP 3 block from `# aws_lambda_function.chat will be created` through the closing brace
-
-```text
-
-```
-
-- STEP 4 final apply line
-- STEP 4 `cloudfront_distribution_id`
-- STEP 5 unauthenticated API result (first curl line)
-- STEP 5 Lambda logs (filtered using the command in the exercise)
+- STEP 3 block from `# aws_lambda_function.chat will be created` through the closing brace:
 
 ```text
+# aws_lambda_function.chat will be created
++ resource "aws_lambda_function" "chat" {
+    + architectures                  = (known after apply)
+    + arn                            = (known after apply)
+    + code_sha256                    = (known after apply)
+    + filename                       = "./.build/chat_lambda.zip"
+    + function_name                  = "simplechat-chat"
+    + handler                        = "index.lambda_handler"
+    + id                             = (known after apply)
+    + invoke_arn                     = (known after apply)
+    + last_modified                  = (known after apply)
+    + memory_size                    = 128
+    + package_type                   = "Zip"
+    + publish                        = false
+    + qualified_arn                  = (known after apply)
+    + qualified_invoke_arn           = (known after apply)
+    + region                         = "us-east-1"
+    + reserved_concurrent_executions = -1
+    + response_streaming_invoke_arn  = (known after apply)
+    + role                           = (known after apply)
+    + runtime                        = "python3.14"
+    + signing_job_arn                = (known after apply)
+    + signing_profile_version_arn    = (known after apply)
+    + skip_destroy                   = false
+    + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+    + source_code_size               = (known after apply)
+    + tags_all                       = {
+        + "Environment" = "Dev"
+        + "ManagedBy"   = "Terraform"
+        + "Project"     = "simplechat"
+      }
+    + timeout                        = 30
+    + version                        = (known after apply)
 
+    + environment {
+        + variables = {
+            + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+            + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+          }
+      }
+
+    + ephemeral_storage (known after apply)
+
+    + logging_config (known after apply)
+
+    + tracing_config (known after apply)
+  }
 ```
 
-- Observations and questions
+- STEP 4 final apply line: `Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+
+- STEP 4 `cloudfront_distribution_id`: `E2OPYUQCELCKW9`
+
+- STEP 5 unauthenticated API result (first curl line): `HTTP/2 401`
+
+- STEP 5 Lambda logs:
+
+```text
+2026-12-08T21:31:13.521000+00:00 Using model: us.amazon.nova-lite-v1:0
+
+2026-12-08T21:31:16.882000+00:00 This account cannot use Bedrock yet: ThrottlingException
+
+2026-12-08T21:31:16.882000+00:00 Switching to the shared Bedrock role (temporary, for lecture 7): arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock
+
+2026-12-08T21:31:18.624000+00:00 Bedrock response: {"output": {"message": {"content": [{"text": "Cloud computing is the on-demand availability of computing resources, such as servers, storage, databases, networking, software, and analytics, over the internet. It allows users to access and use these resources remotely, paying only for what they need, without the need for local hardware and infrastructure. Cloud computing offers scalability, flexibility, and cost-effectiveness, enabling businesses and individuals to efficiently manage and leverage computing resources."}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 9, "outputTokens": 83, "totalTokens": 92, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+
+2026-12-08T21:31:18.642000+00:00 REPORT RequestId: 8bcf970b-66fb-42d6-95bc-0971dad4ebf5 Duration: 6931.99 ms Billed Duration: 7298 ms Memory Size: 128 MB Max Memory Used: 92 MB Init Duration: 365.12 ms
+```
+
+- Observations and questions: The infrastructure was successfully deployed using Terraform, and the application was accessible through CloudFront. Cognito authentication worked correctly, and unauthenticated API requests were rejected with HTTP 401. The initial Bedrock request encountered a ThrottlingException, but the application successfully switched to the shared Bedrock role provided by the course. This demonstrated the importance of handling service quotas, implementing fallback mechanisms and verifying application behavior through CloudWatch logs.
+
 
 ## Homework
-
-<!-- Proceed in order and submit what you complete. -->
-
-- Progress (Basic / Implementation / Advanced 1 / Advanced 2)
-- Work performed
-- Basic results (operation, access, architecture and monthly estimate)
-- Where you used AI and what you verified yourself
-- Observations and questions
-
 ### Basic
 - Work performed: I configured AWS SSO, created the S3 bucket for Terraform state storage, installed the frontend dependencies, built the application, reviewed the Terraform plan and successfully deployed 36 resources in the us-east-1 region. I then tested authentication, chatbot functionality and API access restrictions.
 - Basic results: 
