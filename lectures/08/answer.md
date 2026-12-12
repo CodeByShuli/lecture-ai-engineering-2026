@@ -26,8 +26,7 @@
 
 - Level: Basic
 
-- What you did:
-  I ran the quality gate three times using gemini-3.1-flash-lite as a backup model without changing the agent's code. I then compared the results with the original model in MLflow.
+- What you did: I ran the quality gate three times using gemini-3.1-flash-lite as a backup model without changing the agent's code. I then compared the results with the original model in MLflow.
 
 - Results:
   - Model version: gemini-3.1-flash-lite
@@ -50,8 +49,7 @@
 
 - Level: Implementation
 
-- What you did:
-  I added a new rule called cited_pages to the check_answer function in app/gate.py. I used the existing CITATION regex to extract lecture and page numbers from the answer and checked whether all of those pairs were present in the retrieved results.
+- What you did: I added a new rule called cited_pages to the check_answer function in app/gate.py. I used the existing CITATION regex to extract lecture and page numbers from the answer and checked whether all of those pairs were present in the retrieved results.
 
 - Results:
   - Citation to a retrieved page (p.52): True
@@ -63,5 +61,21 @@
   - Search error rate: 0.00
   - Verdict: Pass
 
-- Notes or questions:
-  I noticed that the original rules could accept a citation even if the cited page had not been retrieved. The new rule makes the evaluation stricter without requiring any additional LLM calls.
+- Notes or questions: I noticed that the original rules could accept a citation even if the cited page had not been retrieved. The new rule makes the evaluation stricter without requiring any additional LLM calls.
+
+  ### Advanced
+
+- Level: Advanced
+
+- What you did: I configured GitHub Actions using the provided gate.yml template and registered the Gemini API key as a repository secret. I created a separate branch and intentionally removed the citation instruction to test whether the automated quality gate would detect the regression.
+
+- Results:
+  - Pull request: #8
+  - Stage 0: All 30 tests passed.
+  - Stage 1: All 3 regression cases failed.
+  - Pass rate: 0.00
+  - Citation rate: 0.00
+  - Exit code: 1
+  - After reverting the change, all GitHub Actions checks passed.
+
+- Notes or questions: I found it interesting that the quality gate could automatically detect a problem even when all traditional tests passed. I also noticed that GitHub still allowed merging despite the failed check. Branch protection and required status checks could prevent this, while CODEOWNERS could help protect the evaluation code from unauthorized changes.
