@@ -21,3 +21,47 @@
 - What you did:
 - Results:
 - Notes or questions:
+
+### Basic
+
+- Level: Basic
+
+- What you did:
+  I ran the quality gate three times using gemini-3.1-flash-lite as a backup model without changing the agent's code. I then compared the results with the original model in MLflow.
+
+- Results:
+  - Model version: gemini-3.1-flash-lite
+  - Tests: 30/30 passed
+  - Regression cases: 6/9 passed
+  - Pass rate: 0.67 ± 0.33
+  - Citation rate: 0.67 ± 0.33
+  - Search error rate: 0.00
+  - Requests per question: 2.00
+  - Mean latency: 3.45 s
+  - Median latency: 2.10 s
+  - Maximum latency: 10.25 s
+  - Input tokens: 19893
+  - Output tokens: 1965
+  - Verdict: Fail
+
+- Notes or questions: The backup model used fewer tokens per question and had a lower estimated cost, but its results were less consistent. It passed all cases in the first round, two in the second and only one in the third. The search worked correctly, but some answers did not include the required citations. Based on these results, I would not use it as an automatic fallback without further improvements.
+
+### Implementation
+
+- Level: Implementation
+
+- What you did:
+  I added a new rule called cited_pages to the check_answer function in app/gate.py. I used the existing CITATION regex to extract lecture and page numbers from the answer and checked whether all of those pairs were present in the retrieved results.
+
+- Results:
+  - Citation to a retrieved page (p.52): True
+  - Citation to a non-retrieved page (p.99): False
+  - Tests: 30/30 passed
+  - Regression cases: 3/3 passed
+  - Pass rate: 1.00
+  - Citation rate: 1.00
+  - Search error rate: 0.00
+  - Verdict: Pass
+
+- Notes or questions:
+  I noticed that the original rules could accept a citation even if the cited page had not been retrieved. The new rule makes the evaluation stricter without requiring any additional LLM calls.

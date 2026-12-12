@@ -34,8 +34,13 @@ EXPERIMENT = "lec08-gate"
 
 # Match the citation supplied by the localized DB, or the plain Lecture N / PDF p.N fallback.
 CITATION = re.compile('(?i)\\bLecture\\s+(?P<lecture>\\d+)\\s*[·•,:–-]?\\s*(?:(?:translated\\ PDF|Japanese\\ source|PDF)\\s*[,،:]?\\s*)?(?:p(?:age)?\\.?)\\s*(?P<page>\\d+)')
-CHECK_NAMES = {'citation': 'Citation', 'searched': 'Search', 'no_search_error': 'No search error', 'expected_lecture': 'Expected lecture'}
-
+CHECK_NAMES = {
+    "citation": "Citation",
+    "searched": "Search",
+    "no_search_error": "No search error",
+    "expected_lecture": "Expected lecture",
+    "cited_pages": "Cited pages",
+}
 # Inputs that determine an answer, mapped to the fields recorded in an MLflow run.
 CATEGORIES = {
     "Model": ["model"],
@@ -157,12 +162,18 @@ def check_answer(answer: str, called: list[str], search_errors: list[str], expec
     retrieved contains pairs of (lecture, cited page) returned by search.
     """
     cited = {int(match["lecture"]) for match in CITATION.finditer(answer)}
-    # TODO(Lecture 08 implementation): Check that cited pages are in retrieved.
+
+    cited_pages = {
+        (int(match["lecture"]), int(match["page"]))
+        for match in CITATION.finditer(answer)
+    }
+
     return {
         "citation": bool(cited),
         "searched": "search_materials" in called,
         "no_search_error": not search_errors,
         "expected_lecture": expect_lecture in cited,
+        "cited_pages": cited_pages.issubset(retrieved),
     }
 
 
